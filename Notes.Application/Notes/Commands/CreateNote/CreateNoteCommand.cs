@@ -1,0 +1,13 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using MediatR;
+namespace Notes.Application.Notes.Commands.CreateNode
+{
+    public class CreateNoteCommand : IRequest<Guid>
+    {
+        public Guid UserId { get; set; }
+        public string Title { get; set; }
+        public string Details { get; set; }
+    }
+}

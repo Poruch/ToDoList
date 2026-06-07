@@ -1,0 +1,71 @@
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
+using Notes.Application.Notes.Commands.CreateNode;
+using Notes.Application.Notes.Queries.GetDetaildQuery;
+using Notes.Application.Notes.Queries.GetDetailsQuery;
+using Notes.Application.Notes.Queries.GetNoteList;
+using Notes.WebApi.Models;
+
+namespace Notes.WebApi.Controllers
+{
+    public class NoteController : BaseController
+    {
+        private IMapper _mapper;
+        public NoteController(IMapper mapper) => _mapper = mapper;
+
+
+        [HttpGet]
+        public async Task<ActionResult<NoteListVm>> GetAllNotes()
+        {
+            var query = new GetListNotesQuery()
+            {
+                UserId = UserId,
+            };
+            var result = await Mediator.Send(query);
+            return Ok(result);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<ActionResult<NoteDetailsVm>> GetNoteDetails(Guid id)
+        {
+            var query = new GetNoteDetailsQuery()
+            {
+                Id = id,
+                UserId = UserId,
+            };
+            var result = await Mediator.Send(query);
+            return Ok(result);
+        }
+
+        [HttpPost]
+        public async Task<ActionResult<Guid>> CreateNote([FromBody] CreateNoteDto noteDto)
+        {
+            var command = _mapper.Map<CreateNoteCommand>(noteDto);
+            command.UserId = UserId;
+            var noteId = await Mediator.Send(command);
+            return Ok(noteId);
+        }
+
+
+        [HttpPut]
+        public async Task<IActionResult> UpdateNote([FromBody] UpdateNoteDto noteDto)
+        {
+            var command = _mapper.Map<UpdateNoteCommand>(noteDto);
+            command.UserId = UserId;
+            await Mediator.Send(command);
+            return NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteNote(Guid id)
+        {
+            var command = new DeleteNoteCommand()
+            {
+                Id = id,
+                UserId = UserId,
+            };
+            await Mediator.Send(command);
+            return NoContent();
+        }
+    }
+}

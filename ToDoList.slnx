@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Core/">
+    <Project Path="Notes.Application/Notes.Application.csproj" />
+    <Project Path="Notes.Domain/Notes.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="Notes.Persistance/Notes.Persistance.csproj" />
+  </Folder>
+  <Folder Name="/Presentation/">
+    <Project Path="Notes.WebApi/Notes.WebApi.csproj" Id="df219077-19c2-4b21-bfa2-492f07315b0a" />
+  </Folder>
+  <Folder Name="/Tests/" />
+</Solution>
