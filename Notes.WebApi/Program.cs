@@ -3,6 +3,7 @@ using Notes.Persistance;
 using System.Reflection;
 using Notes.Application.Common.Mapping;
 using Notes.Application.Interafeces;
+using Notes.WebApi.middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
@@ -16,6 +17,7 @@ services.AddAutoMapper(config =>
 services.AddApplication(configuration);
 services.AddPersistance(configuration);
 services.AddControllers();
+
 
 services.AddCors(options => {
     options.AddPolicy("AllowAll", policy =>
@@ -35,6 +37,7 @@ using (var scope = app.Services.CreateScope())
     DbInitializer.Initialize(dbContext);
 }
 
+app.UseCustomExceptionHandler();
 app.UseRouting();
 app.UseHttpsRedirection();
 app.UseCors("AllowAll");

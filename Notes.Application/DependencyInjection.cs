@@ -1,7 +1,9 @@
-﻿using MediatR;
+﻿using FluentValidation;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Notes.Application.Common.Behaviors;
 using Notes.Application.Interafeces;
 using System;
 using System.Collections.Generic;
@@ -16,6 +18,9 @@ namespace Notes.Application
             services, IConfiguration configuration)
         {
             services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(Assembly.GetExecutingAssembly()));
+            services
+                .AddValidatorsFromAssemblies(new Assembly[] { Assembly.GetExecutingAssembly()});
+            services.AddTransient(typeof(IPipelineBehavior<,>),typeof(ValidationBehavior<,>));
             return services;
         }
     }
