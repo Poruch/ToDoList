@@ -1,14 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Microsoft.EntityFrameworkCore;
 using Notes.Domain;
-using Microsoft.EntityFrameworkCore;
 
 namespace Notes.Application.Interafeces
 {
     public interface INotesDbContext
     {
         DbSet<Note> Notes { get; set;  }
+        DbSet<Course> Courses { get; set;  }
+        DbSet<TaskItem> Tasks { get; set;  }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     }
 }
+
