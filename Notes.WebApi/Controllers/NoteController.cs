@@ -5,7 +5,7 @@ using Notes.Application.Notes.Queries.GetDetaildQuery;
 using Notes.Application.Notes.Queries.GetDetailsQuery;
 using Notes.Application.Notes.Queries.GetNoteList;
 using Notes.WebApi.Models;
-
+using Microsoft.AspNetCore.Authorization;
 namespace Notes.WebApi.Controllers
 {
     public class NoteController : BaseController
@@ -15,6 +15,7 @@ namespace Notes.WebApi.Controllers
 
 
         [HttpGet]
+        [Authorize]
         public async Task<ActionResult<NoteListVm>> GetAllNotes()
         {
             var query = new GetListNotesQuery()
@@ -26,6 +27,7 @@ namespace Notes.WebApi.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize]
         public async Task<ActionResult<NoteDetailsVm>> GetNoteDetails(Guid id)
         {
             var query = new GetNoteDetailsQuery()
@@ -38,6 +40,7 @@ namespace Notes.WebApi.Controllers
         }
 
         [HttpPost]
+        [Authorize]
         public async Task<ActionResult<Guid>> CreateNote([FromBody] CreateNoteDto noteDto)
         {
             var command = _mapper.Map<CreateNoteCommand>(noteDto);
@@ -48,6 +51,7 @@ namespace Notes.WebApi.Controllers
 
 
         [HttpPut]
+        [Authorize]
         public async Task<IActionResult> UpdateNote([FromBody] UpdateNoteDto noteDto)
         {
             var command = _mapper.Map<UpdateNoteCommand>(noteDto);
@@ -57,6 +61,7 @@ namespace Notes.WebApi.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize]
         public async Task<IActionResult> DeleteNote(Guid id)
         {
             var command = new DeleteNoteCommand()

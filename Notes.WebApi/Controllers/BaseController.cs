@@ -12,8 +12,18 @@ namespace Notes.WebApi.Controllers
         protected IMediator Mediator => 
             _mediator ??= HttpContext.RequestServices.GetService<IMediator>();
 
-        internal Guid UserId => !User.Identity.IsAuthenticated 
-            ? Guid.Empty
-            : Guid.Parse(User.FindFirst(ClaimTypes.NameIdentifier).Value);
+        protected Guid UserId
+        {
+            get
+            {
+                var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                          ?? User.FindFirst("sub")?.Value;
+
+                if (string.IsNullOrEmpty(userId))
+                    throw new UnauthorizedAccessException("User ID not found in token");
+
+                return Guid.Parse(userId);
+            }
+        }
     }
 }

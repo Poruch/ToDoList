@@ -44,9 +44,17 @@ namespace Notes.WebApi.middleware
             context.Response.ContentType = "application/json";
             context.Response.StatusCode = (int)code;
 
-            if(result == String.Empty)
+            try
             {
-                result = JsonSerializer.Serialize(ex);
+                if (result == String.Empty)
+                {
+                    Console.WriteLine(ex);
+                    result = JsonSerializer.Serialize(ex);
+                }
+            }
+            catch
+            {
+
             }
 
             return context.Response.WriteAsync(result);

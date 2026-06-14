@@ -26,7 +26,7 @@ namespace Notes.Application.Common.Behaviors
                 .ToList();
             if(failure.Count != 0)
             {
-                throw new ValidationException(failure);)
+                throw new ValidationException(failure);
             }
             return next();
         }
