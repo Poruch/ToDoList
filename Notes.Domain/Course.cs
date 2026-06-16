@@ -5,13 +5,10 @@ namespace Notes.Domain
     public class Course
     {
         public Guid Id { get; set; }
-        
-        [Required]
         public string Name { get; set; } = "";
         
         public string? Description { get; set; }
-        
-        [Required]
+        public Guid UserId { get; set; }
         public string ProfessorName { get; set; } = "";
         
         // Navigation properties

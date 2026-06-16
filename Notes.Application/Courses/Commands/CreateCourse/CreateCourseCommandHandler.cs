@@ -16,6 +16,7 @@ namespace Notes.Application.Courses.Commands.CreateCourse
         {
             var course = new Course()
             {
+                UserId = request.UserId,
                 Id =Guid.NewGuid(),
                 Name = request.Name,
                 Description = request.Description,

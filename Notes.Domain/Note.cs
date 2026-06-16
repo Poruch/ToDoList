@@ -8,5 +8,7 @@
         public string Details { get; set; }
         public DateTime CreationTime { get; set; }
         public DateTime? EditTime { get; set; }
-     }
+
+        public List<NoteCategory> NoteCategories { get; set; } = new();
+    }
 }

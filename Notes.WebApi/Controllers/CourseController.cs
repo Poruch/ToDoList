@@ -24,6 +24,16 @@ namespace Notes.WebApi.Controllers
             return Ok(result);
         }
 
+        [HttpGet("{userId}")]
+        public async Task<ActionResult<CourseListVm>> GetAllCoursesByCreator(Guid userId)
+        {
+            var query = new GetListCourseByCreatorQuery()
+            {
+                UserId = userId
+            };
+            var result = await Mediator.Send(query);
+            return Ok(result);
+        }
         [HttpGet("{id}")]
         public async Task<ActionResult<CourseDetailsVm>> GetCourseDetails(Guid id)
         {

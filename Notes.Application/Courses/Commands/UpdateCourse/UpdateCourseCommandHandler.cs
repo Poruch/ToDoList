@@ -19,6 +19,8 @@ namespace Notes.Application.Courses.Commands.UpdateCourse
 
             if (oldCourse == null)
                 throw new NotFoundException(nameof(Course), request.Id);
+            if(oldCourse.UserId == request.UserId)
+                throw new NotFoundException(nameof(Course), request.UserId);
 
             oldCourse.Name = request.Name ?? oldCourse.Name;
             oldCourse.Description = request.Description ?? oldCourse.Description;

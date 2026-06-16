@@ -5,16 +5,16 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Notes.Application.Notes.Queries.GetDetailsQuery
+namespace Notes.WebApi.Models
 {
-    public class NoteDetailsVm : IMapWith<Note>
+    public class NoteDetailsVm
     {
         public Guid Id { get; set; }
-        public string Title { get; set; }
-        public string Details { get; set; }
+        public string Title { get; set; } = "";
+        public string? Content { get; set; }
+        public string? Details { get; set; }
         public DateTime CreationTime { get; set; }
         public DateTime? EditTime { get; set; }
-
         public void Mapping(Profile profile)
         {
             profile.CreateMap<Note, NoteDetailsVm>()
@@ -29,6 +29,8 @@ namespace Notes.Application.Notes.Queries.GetDetailsQuery
                 .ForMember(noteVm => noteVm.EditTime,
                     opt => opt.MapFrom(note => note.EditTime));
         }
-
+        // ✅ ДОБАВЛЕНО: список категорий
+        public List<CategoryBriefVm> Categories { get; set; } = new();
     }
 }
+

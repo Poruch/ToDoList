@@ -8,6 +8,7 @@ namespace Notes.Application.Courses.Commands.DeleteCourse
         DeleteCourseCommandValidation()
         {
             RuleFor(deleteCourse => deleteCourse.Id).NotEqual(Guid.Empty);
+            RuleFor(deleteCourse => deleteCourse.UserId).NotEqual(Guid.Empty);
         }
     }
 }

@@ -1,13 +1,14 @@
 ﻿using AutoMapper;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
+using Notes.Application.Common.Exeptions;
 using Notes.Application.Interafeces;
 using Notes.Application.Notes.Queries.GetDetaildQuery;
 using Notes.Domain;
-using Notes.Application.Common.Exeptions;
+using Notes.WebApi.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;
-using Microsoft.EntityFrameworkCore;
 
 namespace Notes.Application.Notes.Queries.GetDetailsQuery
 {
@@ -22,15 +23,28 @@ namespace Notes.Application.Notes.Queries.GetDetailsQuery
         public async Task<NoteDetailsVm> Handle(GetNoteDetailsQuery request,
             CancellationToken cancellationToken)
         {
-            Note? note = await _dbContext.Notes.FirstOrDefaultAsync(note => 
-            note.Id == request.Id, cancellationToken);
-            if(note == null || note.UserId != request.UserId)
-            {
-                throw new NotFoundException(nameof(Note),request.Id);
-            }
+            var note = await _dbContext.Notes
+                .Include(n => n.NoteCategories)          // ← Подгружаем связи
+                    .ThenInclude(nc => nc.Category)      // ← Подгружаем категории
+                .FirstOrDefaultAsync(n => n.Id == request.Id && n.UserId == request.UserId, cancellationToken);
 
-            var noteVm = _mapper.Map<NoteDetailsVm>(note);
-            return noteVm;
+            if (note == null)
+                throw new Exception("Заметка не найдена");
+
+            return new NoteDetailsVm
+            {
+                Id = note.Id,
+                Title = note.Title,
+                Details = note.Details,
+                // ✅ Маппим категории
+                Categories = note.NoteCategories
+                    .Where(nc => nc.Category != null)
+                    .Select(nc => new CategoryBriefVm
+                    {
+                        Id = nc.Category!.Id,
+                        Name = nc.Category.Name
+                    }).ToList()
+            };
         }
     }
 }

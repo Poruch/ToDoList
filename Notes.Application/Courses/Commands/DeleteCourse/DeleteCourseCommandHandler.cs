@@ -19,6 +19,8 @@ namespace Notes.Application.Courses.Commands.DeleteCourse
 
             if (course == null)
                 throw new NotFoundException(nameof(Course), request.Id);
+            if(course.UserId != request.UserId)
+                throw new NotFoundException(nameof(Course), course.UserId);
 
             _dbContext.Courses.Remove(course);
             await _dbContext.SaveChangesAsync(cancellationToken);

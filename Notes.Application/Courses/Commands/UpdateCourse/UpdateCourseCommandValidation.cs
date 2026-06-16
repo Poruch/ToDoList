@@ -10,6 +10,7 @@ namespace Notes.Application.Courses.Commands.UpdateCourse
             RuleFor(updateCourse => updateCourse.Id).NotEqual(Guid.Empty);
             RuleFor(updateCourse => updateCourse.Name).NotEmpty().MaximumLength(250);
             RuleFor(updateCourse => updateCourse.ProfessorName).NotEmpty().MaximumLength(250);
+            RuleFor(updateCourse => updateCourse.UserId).NotEqual(Guid.Empty);
         }
     }
 }

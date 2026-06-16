@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using Notes.WebApi.Models;
 using System;
 using System.Collections.Generic;
 using System.Text;

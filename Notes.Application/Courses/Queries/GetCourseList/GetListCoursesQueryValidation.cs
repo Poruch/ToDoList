@@ -3,9 +3,9 @@ using Notes.Application.Courses.Queries.GetCourseList;
 
 namespace Notes.Application.Courses.Queries.GetCourseList
 {
-    internal class GetListCoursesQueryValidation : AbstractValidator<GetListCoursesQuery>
+    internal class GetListCourseQueryValidation : AbstractValidator<GetListCoursesQuery>
     {
-        GetListCoursesQueryValidation()
+        GetListCourseQueryValidation()
         {
         }
     }
