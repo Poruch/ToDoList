@@ -14,7 +14,8 @@ namespace Notes.Persistance
         public DbSet<Category> Categories { get; set; }
         public DbSet<NoteCategory> NoteCategories { get; set; }
 
-
+        public DbSet<StudentCourse> StudentCourses { get; set; }
+        public DbSet<StudentTask> StudentTasks { get; set; }
         public NotesDbContext(DbContextOptions<NotesDbContext> option)
             : base(option) { }
 
@@ -33,6 +34,26 @@ namespace Notes.Persistance
                 .WithMany(c => c.NoteCategories)
                 .HasForeignKey(nc => nc.CategoryId);
 
+            modelBuilder.Entity<StudentCourse>()
+                .HasIndex(sc => new { sc.StudentId, sc.CourseId })
+                .IsUnique();
+
+            modelBuilder.Entity<StudentCourse>()
+                .HasOne(sc => sc.Course)
+                .WithMany(c => c.StudentCourses)
+                .HasForeignKey(sc => sc.CourseId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // ✅ StudentTask - связь студент-задание со своим статусом
+            modelBuilder.Entity<StudentTask>()
+                .HasIndex(st => new { st.StudentId, st.TaskItemId })
+                .IsUnique();
+
+            modelBuilder.Entity<StudentTask>()
+                .HasOne(st => st.TaskItem)
+                .WithMany(t => t.StudentTasks)
+                .HasForeignKey(st => st.TaskItemId)
+                .OnDelete(DeleteBehavior.Cascade);
             // Индексы
             modelBuilder.Entity<Note>()
                 .HasIndex(n => n.UserId);

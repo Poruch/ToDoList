@@ -1,29 +1,28 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Notes.Application.Common.Exeptions;
 using Notes.Application.Interafeces;
-using Notes.Domain;
 
 namespace Notes.Application.Courses.Commands.DeleteCourse
 {
-    public class DeleteCourseCommandHandler
-        : IRequestHandler<DeleteCourseCommand>
+    public class DeleteCourseCommandHandler : IRequestHandler<DeleteCourseCommand>
     {
-        private readonly INotesDbContext _dbContext;
-        public DeleteCourseCommandHandler(INotesDbContext dbContext) =>
-            _dbContext = dbContext;
+        private readonly INotesDbContext _context;
+
+        public DeleteCourseCommandHandler(INotesDbContext context)
+        {
+            _context = context;
+        }
+
         public async Task Handle(DeleteCourseCommand request, CancellationToken cancellationToken)
         {
-            Course? course = await _dbContext.Courses.FirstOrDefaultAsync(
-                c => c.Id == request.Id, cancellationToken);
+            var course = await _context.Courses
+                .FirstOrDefaultAsync(c => c.Id == request.Id && c.OwnerId == request.OwnerId, cancellationToken);
 
             if (course == null)
-                throw new NotFoundException(nameof(Course), request.Id);
-            if(course.UserId != request.UserId)
-                throw new NotFoundException(nameof(Course), course.UserId);
+                throw new UnauthorizedAccessException("Курс не найден или у вас нет прав");
 
-            _dbContext.Courses.Remove(course);
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            _context.Courses.Remove(course);
+            await _context.SaveChangesAsync(cancellationToken);
         }
     }
 }

@@ -1,9 +1,10 @@
 using FluentValidation;
 using Notes.Application.TaskItems.Commands.CreateTaskItem;
+using Notes.Application.Tasks.Commands.CreateTask;
 
 namespace Notes.Application.TaskItems.Commands.CreateTaskItem
 {
-    internal class CreateTaskItemCommandValidation : AbstractValidator<CreateTaskItemCommand>
+    internal class CreateTaskItemCommandValidation : AbstractValidator<CreateTaskCommand>
     {
         CreateTaskItemCommandValidation()
         {

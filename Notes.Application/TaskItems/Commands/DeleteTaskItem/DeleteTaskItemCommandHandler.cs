@@ -1,27 +1,29 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Notes.Application.Common.Exeptions;
 using Notes.Application.Interafeces;
-using Notes.Domain;
 
-namespace Notes.Application.TaskItems.Commands.DeleteTaskItem
+namespace Notes.Application.Tasks.Commands.DeleteTask
 {
-    public class DeleteTaskItemCommandHandler
-        : IRequestHandler<DeleteTaskItemCommand>
+    public class DeleteTaskCommandHandler : IRequestHandler<DeleteTaskCommand>
     {
-        private readonly INotesDbContext _dbContext;
-        public DeleteTaskItemCommandHandler(INotesDbContext dbContext) =>
-            _dbContext = dbContext;
-        public async Task Handle(DeleteTaskItemCommand request, CancellationToken cancellationToken)
+        private readonly INotesDbContext _context;
+
+        public DeleteTaskCommandHandler(INotesDbContext context)
         {
-            TaskItem? task = await _dbContext.Tasks.FirstOrDefaultAsync(
-                t => t.Id == request.Id, cancellationToken);
+            _context = context;
+        }
 
-            if (task == null)
-                throw new NotFoundException(nameof(TaskItem), request.Id);
+        public async Task Handle(DeleteTaskCommand request, CancellationToken cancellationToken)
+        {
+            var task = await _context.Tasks
+                .Include(t => t.Course)
+                .FirstOrDefaultAsync(t => t.Id == request.Id, cancellationToken);
 
-            _dbContext.Tasks.Remove(task);
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            if (task == null || task.Course!.OwnerId != request.OwnerId)
+                throw new UnauthorizedAccessException("Задание не найдено или у вас нет прав");
+
+            _context.Tasks.Remove(task);
+            await _context.SaveChangesAsync(cancellationToken);
         }
     }
 }

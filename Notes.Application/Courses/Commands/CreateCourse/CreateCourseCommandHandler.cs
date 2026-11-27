@@ -1,31 +1,31 @@
 using MediatR;
-using Microsoft.EntityFrameworkCore;
 using Notes.Application.Interafeces;
 using Notes.Domain;
 
 namespace Notes.Application.Courses.Commands.CreateCourse
 {
-    public class CreateCourseCommandHandler
-        : IRequestHandler<CreateCourseCommand, Guid>
+    public class CreateCourseCommandHandler : IRequestHandler<CreateCourseCommand, Guid>
     {
-        private readonly INotesDbContext _dbContext;
-        public CreateCourseCommandHandler(INotesDbContext dbContext) =>
-            _dbContext = dbContext;
-        public async Task<Guid> Handle(CreateCourseCommand request,
-            CancellationToken cancellationToken)
+        private readonly INotesDbContext _context;
+
+        public CreateCourseCommandHandler(INotesDbContext context)
         {
-            var course = new Course()
+            _context = context;
+        }
+
+        public async Task<Guid> Handle(CreateCourseCommand request, CancellationToken cancellationToken)
+        {
+            var course = new Course
             {
-                UserId = request.UserId,
-                Id =Guid.NewGuid(),
+                Id = Guid.NewGuid(),
                 Name = request.Name,
                 Description = request.Description,
                 ProfessorName = request.ProfessorName,
+                OwnerId = request.OwnerId
             };
 
-            await _dbContext.Courses.AddAsync(course, cancellationToken);
-            await _dbContext.SaveChangesAsync(cancellationToken);
-
+            _context.Courses.Add(course);
+            await _context.SaveChangesAsync(cancellationToken);
             return course.Id;
         }
     }

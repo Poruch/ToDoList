@@ -1,4 +1,5 @@
 using FluentValidation;
+using Notes.Application.Courses.Queries.GetCourseDetails;
 using Notes.Application.Courses.Queries.GetDetailsQuery;
 
 namespace Notes.Application.Courses.Queries.GetDetailsQuery
@@ -7,7 +8,7 @@ namespace Notes.Application.Courses.Queries.GetDetailsQuery
     {
         GetCourseDetailsQueryValidation()
         {
-            RuleFor(getCourse => getCourse.Id).NotEqual(Guid.Empty);
+            RuleFor(getCourse => getCourse.CourseId).NotEqual(Guid.Empty);
         }
     }
 }

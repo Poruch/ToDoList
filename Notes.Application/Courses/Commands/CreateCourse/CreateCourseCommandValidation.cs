@@ -9,7 +9,7 @@ namespace Notes.Application.Courses.Commands.CreateCourse
         {
             RuleFor(createCourse => createCourse.Name).NotEmpty().MaximumLength(250);
             RuleFor(createCourse => createCourse.ProfessorName).NotEmpty().MaximumLength(250);
-            RuleFor(createCourse => createCourse.UserId).NotEqual(Guid.Empty);
+            RuleFor(createCourse => createCourse.OwnerId).NotEqual(Guid.Empty);
 
         }
     }

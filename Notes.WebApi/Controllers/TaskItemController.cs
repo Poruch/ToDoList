@@ -1,60 +1,54 @@
-﻿using AutoMapper;
+﻿using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Notes.Application.TaskItems.Commands.CreateTaskItem;
-using Notes.Application.TaskItems.Commands.DeleteTaskItem;
-using Notes.Application.TaskItems.Commands.UpdateTaskItem;
-using Notes.Application.TaskItems.Queries.GetDetailsQuery;
-using Notes.Application.TaskItems.Queries.GetTaskItemList;
+using Notes.Application.Tasks.Commands.CreateTask;
+using Notes.Application.Tasks.Commands.DeleteTask;
+using Notes.Application.Tasks.Commands.UpdateTask;
 using Notes.WebApi.Models;
 
 namespace Notes.WebApi.Controllers
 {
-    public class TaskItemController : BaseController
+    [ApiController]
+    [Route("api/[controller]/[action]")]
+    [Authorize]
+    public class TaskController : BaseController
     {
-        private readonly IMapper _mapper;
-
-        public TaskItemController(IMapper mapper) => _mapper = mapper;
-
-        [HttpGet]
-        public async Task<ActionResult<TaskItemListVm>> GetAllTasks([FromQuery] Guid courseId)
-        {
-            var query = new GetListTaskItemsQuery
-            {
-                CourseId = courseId
-            };
-            var result = await Mediator.Send(query);
-            return Ok(result);
-        }
-
-        [HttpGet("{id}")]
-        public async Task<ActionResult<TaskItemDetailsVm>> GetTaskDetails(Guid id)
-        {
-            var query = new GetTaskItemDetailsQuery { Id = id };
-            var result = await Mediator.Send(query);
-            return Ok(result);
-        }
-
         [HttpPost]
-        public async Task<ActionResult<Guid>> CreateTask([FromBody] CreateTaskDto taskDto)
+        [Authorize(Roles = "Admin")]
+        public async Task<ActionResult<Guid>> CreateTask([FromBody] CreateTaskDto dto)
         {
-            var command = _mapper.Map<CreateTaskItemCommand>(taskDto);
-            var taskId = await Mediator.Send(command);
-            return Ok(taskId);
+            var command = new CreateTaskCommand
+            {
+                Title = dto.Title,
+                Description = dto.Description,
+                Deadline = dto.Deadline,
+                CourseId = dto.CourseId,
+                OwnerId = UserId
+            };
+            return Ok(await Mediator.Send(command));
         }
 
         [HttpPut]
-        public async Task<IActionResult> UpdateTask([FromBody] UpdateTaskDto taskDto)
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> UpdateTask([FromBody] UpdateTaskDto dto)
         {
-            var command = _mapper.Map<UpdateTaskItemCommand>(taskDto);
+            var command = new UpdateTaskCommand
+            {
+                Id = dto.Id,
+                Title = dto.Title,
+                Description = dto.Description,
+                Deadline = dto.Deadline,
+                OwnerId = UserId
+            };
             await Mediator.Send(command);
             return NoContent();
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteTask(Guid id)
         {
-            var command = new DeleteTaskItemCommand { Id = id };
+            var command = new DeleteTaskCommand { Id = id, OwnerId = UserId };
             await Mediator.Send(command);
             return NoContent();
         }

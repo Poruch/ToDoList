@@ -6,17 +6,19 @@ using Notes.Domain;
 
 namespace Notes.WebApi.Models
 {
-    public class CreateTaskDto : IMapWith<CreateTaskItemCommand>
+    public class CreateTaskDto
     {
-        public string Title { get; set; }
+        public string Title { get; set; } = "";
         public string? Description { get; set; }
         public DateTime? Deadline { get; set; }
         public Guid CourseId { get; set; }
+    }
 
-        public void Mapping(Profile profile)
-        {
-            profile.CreateMap<CreateTaskDto, CreateTaskItemCommand>();
+    
 
-        }
+    public class UpdateStudentTaskStateDto
+    {
+        public Guid TaskItemId { get; set; }
+        public string State { get; set; } = "Not_start";
     }
 }

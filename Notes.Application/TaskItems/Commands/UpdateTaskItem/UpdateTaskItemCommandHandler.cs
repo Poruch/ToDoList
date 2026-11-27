@@ -1,31 +1,32 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Notes.Application.Common.Exeptions;
 using Notes.Application.Interafeces;
-using Notes.Domain;
 
-namespace Notes.Application.TaskItems.Commands.UpdateTaskItem
+namespace Notes.Application.Tasks.Commands.UpdateTask
 {
-    public class UpdateTaskItemCommandHandler
-        : IRequestHandler<UpdateTaskItemCommand>
+    public class UpdateTaskCommandHandler : IRequestHandler<UpdateTaskCommand>
     {
-        private readonly INotesDbContext _dbContext;
-        public UpdateTaskItemCommandHandler(INotesDbContext dbContext) =>
-            _dbContext = dbContext;
-        public async Task Handle(UpdateTaskItemCommand request, CancellationToken cancellationToken)
+        private readonly INotesDbContext _context;
+
+        public UpdateTaskCommandHandler(INotesDbContext context)
         {
-            TaskItem? oldTask = await _dbContext.Tasks.FirstOrDefaultAsync(
-                t => t.Id == request.Id, cancellationToken);
+            _context = context;
+        }
 
-            if (oldTask == null)
-                throw new NotFoundException(nameof(TaskItem), request.Id);
+        public async Task Handle(UpdateTaskCommand request, CancellationToken cancellationToken)
+        {
+            var task = await _context.Tasks
+                .Include(t => t.Course)
+                .FirstOrDefaultAsync(t => t.Id == request.Id, cancellationToken);
 
-            oldTask.Title = request.Title ?? oldTask.Title;
-            oldTask.Description = request.Description ?? oldTask.Description;
-            oldTask.Deadline = request.Deadline ?? oldTask.Deadline;
-            oldTask.CourseId = request.CourseId != Guid.Empty ? request.CourseId : oldTask.CourseId;
+            if (task == null || task.Course!.OwnerId != request.OwnerId)
+                throw new UnauthorizedAccessException("Задание не найдено или у вас нет прав");
 
-            await _dbContext.SaveChangesAsync(cancellationToken);
+            task.Title = request.Title;
+            task.Description = request.Description;
+            task.Deadline = request.Deadline;
+
+            await _context.SaveChangesAsync(cancellationToken);
         }
     }
 }

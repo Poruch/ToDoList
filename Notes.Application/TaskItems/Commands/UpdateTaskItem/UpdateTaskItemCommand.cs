@@ -1,15 +1,13 @@
 using MediatR;
-using System.Collections.Generic;
-using System.Text;
 
-namespace Notes.Application.TaskItems.Commands.UpdateTaskItem
+namespace Notes.Application.Tasks.Commands.UpdateTask
 {
-    public class UpdateTaskItemCommand : IRequest
+    public class UpdateTaskCommand : IRequest
     {
         public Guid Id { get; set; }
-        public string Title { get; set; }
+        public string Title { get; set; } = "";
         public string? Description { get; set; }
         public DateTime? Deadline { get; set; }
-        public Guid CourseId { get; set; }
+        public Guid OwnerId { get; set; }
     }
 }

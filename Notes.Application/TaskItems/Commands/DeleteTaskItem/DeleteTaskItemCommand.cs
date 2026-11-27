@@ -1,11 +1,10 @@
 using MediatR;
-using System.Collections.Generic;
-using System.Text;
 
-namespace Notes.Application.TaskItems.Commands.DeleteTaskItem
+namespace Notes.Application.Tasks.Commands.DeleteTask
 {
-    public class DeleteTaskItemCommand : IRequest
+    public class DeleteTaskCommand : IRequest
     {
         public Guid Id { get; set; }
+        public Guid OwnerId { get; set; }
     }
 }

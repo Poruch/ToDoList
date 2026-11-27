@@ -1,39 +1,40 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Notes.Application.Common.Exeptions;
 using Notes.Application.Interafeces;
 using Notes.Domain;
 
-namespace Notes.Application.TaskItems.Commands.CreateTaskItem
+namespace Notes.Application.Tasks.Commands.CreateTask
 {
-    public class CreateTaskItemCommandHandler
-        : IRequestHandler<CreateTaskItemCommand, Guid>
+    public class CreateTaskCommandHandler : IRequestHandler<CreateTaskCommand, Guid>
     {
-        private readonly INotesDbContext _dbContext;
-        public CreateTaskItemCommandHandler(INotesDbContext dbContext) =>
-            _dbContext = dbContext;
-        public async Task<Guid> Handle(CreateTaskItemCommand request,
-            CancellationToken cancellationToken)
+        private readonly INotesDbContext _context;
+
+        public CreateTaskCommandHandler(INotesDbContext context)
         {
-            var courseExists = await _dbContext.Tasks.AnyAsync(
-                c => c.Id == request.CourseId, cancellationToken);
+            _context = context;
+        }
 
-            if (!courseExists)
-                throw new NotFoundException(nameof(Course), request.CourseId);
+        public async Task<Guid> Handle(CreateTaskCommand request, CancellationToken cancellationToken)
+        {
+            // Проверяем, что курс существует и принадлежит админу
+            var course = await _context.Courses
+                .FirstOrDefaultAsync(c => c.Id == request.CourseId && c.OwnerId == request.OwnerId, cancellationToken);
 
-            var taskItem = new TaskItem()
+            if (course == null)
+                throw new UnauthorizedAccessException("Курс не найден или у вас нет прав");
+
+            var task = new TaskItem
             {
+                Id = Guid.NewGuid(),
                 Title = request.Title,
                 Description = request.Description,
                 Deadline = request.Deadline,
-                CourseId = request.CourseId,
-                Id = Guid.NewGuid(),
+                CourseId = request.CourseId
             };
 
-            await _dbContext.Tasks.AddAsync(taskItem, cancellationToken);
-            await _dbContext.SaveChangesAsync(cancellationToken);
-
-            return taskItem.Id;
+            _context.Tasks.Add(task);
+            await _context.SaveChangesAsync(cancellationToken);
+            return task.Id;
         }
     }
 }

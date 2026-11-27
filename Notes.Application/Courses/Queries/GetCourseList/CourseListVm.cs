@@ -6,6 +6,6 @@ namespace Notes.Application.Courses.Queries.GetCourseList
 {
     public class CourseListVm
     {
-        public IList<CourseLookupDto> Courses { get; set; }
+        public List<CourseItemVm> Courses { get; set; } = new();
     }
 }

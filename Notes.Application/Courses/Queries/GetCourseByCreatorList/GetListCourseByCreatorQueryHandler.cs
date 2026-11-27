@@ -18,7 +18,7 @@ namespace Notes.Application.Courses.Queries.GetCourseList
         public async Task<CourseByCreatorListVm> Handle(GetListCourseByCreatorQuery request,
             CancellationToken cancellationToken)
         {
-            var courses = await _dbContext.Courses.Where(course => course.UserId == request.UserId)
+            var courses = await _dbContext.Courses.Where(course => course.OwnerId == request.UserId)
                 .ProjectTo<CourseByCreatorLookupDto>(_mapper.ConfigurationProvider)
                 .ToListAsync();
 
